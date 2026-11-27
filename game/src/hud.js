@@ -80,7 +80,7 @@ export function createHud(canvas) {
       context.lineTo(cx + Math.cos(a) * (r - 2), cy + Math.sin(a) * (r - 2));
       context.stroke();
     }
-    text(label, cx, cy + r + 16, 13, PALETTE.muted, 'center', 'bold');
+    text(label, cx, cy - r - 10, 13, PALETTE.muted, 'center', 'bold');
   }
 
   function needle(cx, cy, r, angle, color, width) {
@@ -179,7 +179,7 @@ export function createHud(canvas) {
       context.lineTo(x, y + (major ? 22 : 15));
       context.stroke();
       if (major) {
-        const label = hd === 0 ? 'N' : hd === 90 ? 'E' : hd === 180 ? 'S' : hd === 270 ? 'W' : String(hd / 10);
+        const label = hd === 0 ? 'N' : hd === 90 ? 'E' : hd === 180 ? 'S' : hd === 270 ? 'W' : String(hd);
         text(label, x, y + 38, 13, '#eef3f6', 'center', 'bold');
       }
     }

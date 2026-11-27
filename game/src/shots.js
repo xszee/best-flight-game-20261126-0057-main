@@ -73,10 +73,10 @@ export function stageShot(name, world) {
   }
   if (name === 'ring') {
     world.reset(world.state.mission);
-    for (let i = 0; i < 4; i += 1) state.ringsPassed[i] = true;
-    state.nextRing = 4;
-    state.score = 400;
-    const ring = RING_DEFS[4];
+    for (let i = 0; i < 3; i += 1) state.ringsPassed[i] = true;
+    state.nextRing = 3;
+    state.score = 300;
+    const ring = RING_DEFS[3];
     placeInAir(world, 1500, 145, -690, Math.atan2(ring.x - 1500, ring.z + 690), 62, 0.8);
     flyFor(world, 0.8, ring);
     return { screen: SCREEN_PLAY, best: state.score };
@@ -95,8 +95,8 @@ export function stageShot(name, world) {
     p.y = 15;
     p.z = START.z + 60;
     p.heading = START.heading;
-    p.speed = 0;
-    p.throttle = 0;
+    p.speed = 18;
+    p.throttle = 0.1;
     state.onGround = true;
     return { screen: SCREEN_OVER, best: state.score };
   }

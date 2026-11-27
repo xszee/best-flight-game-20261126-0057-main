@@ -8,8 +8,8 @@ import { fbm } from './random.js';
 
 /** Gaussian island bumps: centre x/z, radius, peak height. */
 const ISLANDS = [
-  { x: 0, z: 0, r: 1500, h: 175 },
-  { x: -300, z: -2400, r: 950, h: 125 },
+  { x: 0, z: 0, r: 1500, h: 220 },
+  { x: -300, z: -2400, r: 950, h: 160 },
   { x: 2100, z: 900, r: 520, h: 58 },
   { x: -2200, z: 1200, r: 430, h: 50 },
   { x: 600, z: 2300, r: 390, h: 44 },
@@ -125,11 +125,21 @@ export function groundHeight(x, z) {
   return a + (b - a) * tx + (c - a) * tz + (a - b - c + d) * tx * tz;
 }
 
-/** The ground's colour at a height, as [r, g, b], before slope shading. */
-export function terrainColor(h) {
+/**
+ * The ground's colour at a height and map point, as [r, g, b], before slope
+ * shading. Low flat ground is farmland: the noise picks between grass, a
+ * ploughed field and dark wood, so the islands read as countryside from the
+ * air instead of one flat lawn.
+ */
+export function terrainColor(h, x, z) {
   if (h < 1.5) return [217, 192, 138];
   if (h < 9) return [196, 178, 128];
-  if (h < 55) return [93, 155, 74];
+  if (h < 55) {
+    const patch = fbm(x * 0.0035 + 31, z * 0.0035 - 17);
+    if (patch > 0.25) return [184, 160, 90];
+    if (patch < -0.3) return [46, 96, 44];
+    return [93, 155, 74];
+  }
   if (h < 95) return [62, 122, 53];
   if (h < 140) return [138, 127, 116];
   return [232, 237, 242];

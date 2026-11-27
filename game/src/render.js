@@ -22,16 +22,21 @@ function clamp(v, lo, hi) {
 /**
  * Build the chase camera from the plane: behind it and above it, looking
  * ahead and a little down, rolling with the plane at a fraction of its bank.
+ * On the ground the camera sits higher and looks flatter, down the runway,
+ * so the strip and the horizon read instead of the dirt at the wheels.
  */
-function buildCamera(plane) {
+function buildCamera(plane, onGround) {
   const focal = FIELD_H / 2 / Math.tan(WORLD.fov / 2);
+  const camBack = PLANE.camBack;
+  const camUp = onGround ? 9 : PLANE.camUp;
+  const lookDown = onGround ? 2 : PLANE.lookDown;
   const fx = Math.sin(plane.heading);
   const fz = Math.cos(plane.heading);
-  const camX = plane.x - fx * PLANE.camBack;
-  const camY = plane.y + PLANE.camUp;
-  const camZ = plane.z - fz * PLANE.camBack;
+  const camX = plane.x - fx * camBack;
+  const camY = plane.y + camUp;
+  const camZ = plane.z - fz * camBack;
   const tx = plane.x + fx * PLANE.lookAhead;
-  const ty = plane.y - PLANE.lookDown;
+  const ty = plane.y - lookDown;
   const tz = plane.z + fz * PLANE.lookAhead;
   let fwdX = tx - camX;
   let fwdY = ty - camY;
@@ -144,19 +149,26 @@ function rebuildMesh(mesh, plane) {
       shade[j * count + i] = clamp(0.68 + 0.32 * dot, 0.45, 1.05);
     }
   }
-  // Per-triangle colour: the ground's colour at its mean height, shaded.
+  // Per-triangle colour: the ground's colour at its mean height and place,
+  // shaded by the slope.
   for (let t = 0; t < mesh.tris.length; t += 1) {
     const tri = mesh.tris[t];
     let h = 0;
     let s = 0;
+    let cx = 0;
+    let cz = 0;
     for (let v = 0; v < 3; v += 1) {
       const k = tri.v[v];
+      cx += verts[k * 3];
       h += verts[k * 3 + 1];
+      cz += verts[k * 3 + 2];
       s += shade[k];
     }
     h /= 3;
     s /= 3;
-    const c = terrainColor(h);
+    cx /= 3;
+    cz /= 3;
+    const c = terrainColor(h, cx, cz);
     tri.color = `rgb(${Math.min(255, Math.round(c[0] * s))},${Math.min(255, Math.round(c[1] * s))},${Math.min(255, Math.round(c[2] * s))})`;
   }
 }
@@ -564,7 +576,7 @@ export function createRenderer(canvas) {
    */
   function drawScene(state) {
     const plane = state.plane;
-    const cam = buildCamera(plane);
+    const cam = buildCamera(plane, state.onGround);
     rebuildMesh(mesh, plane);
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.fillStyle = PALETTE.skyTop;
