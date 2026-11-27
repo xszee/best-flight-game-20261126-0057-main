@@ -180,6 +180,12 @@ export function createRenderer(canvas) {
   const projected = new Float32Array((WORLD.meshCells + 1) * (WORLD.meshCells + 1) * 3);
   const cellDepth = new Float32Array(WORLD.meshCells * WORLD.meshCells);
   const tmp = { x: 0, y: 0, d: 0 };
+  // Scratch points reused every frame, so the hot path allocates nothing:
+  // the two horizon points for the sea, and the 27 points of a ring.
+  const skyLeft = { x: 0, y: 0, d: 0 };
+  const skyRight = { x: 0, y: 0, d: 0 };
+  const ringPts = [];
+  for (let i = 0; i <= 26; i += 1) ringPts.push({ x: 0, y: 0, d: 0 });
   // Seeded clouds, fixed over the map.
   const clouds = [];
   {
@@ -233,8 +239,8 @@ export function createRenderer(canvas) {
     }
     // Sea: everything below the horizon line. The horizon is the line through
     // two far points at the camera's own height, left and right.
-    const left = project(cam, cam.x - cam.rx * 9000 + cam.fx * 9000, cam.y, cam.z - cam.rz * 9000 + cam.fz * 9000, { x: 0, y: 0, d: 0 });
-    const right = project(cam, cam.x + cam.rx * 9000 + cam.fx * 9000, cam.y, cam.z + cam.rz * 9000 + cam.fz * 9000, { x: 0, y: 0, d: 0 });
+    const left = project(cam, cam.x - cam.rx * 9000 + cam.fx * 9000, cam.y, cam.z - cam.rz * 9000 + cam.fz * 9000, skyLeft);
+    const right = project(cam, cam.x + cam.rx * 9000 + cam.fx * 9000, cam.y, cam.z + cam.rz * 9000 + cam.fz * 9000, skyRight);
     if (left && right) {
       const seaG = context.createLinearGradient(0, left.y, 0, FIELD_H);
       seaG.addColorStop(0, PALETTE.sea);
@@ -397,15 +403,14 @@ export function createRenderer(canvas) {
     const nz = normal.z;
     const ax = -nz;
     const az = nx;
-    const pts = [];
+    const pts = ringPts;
     for (let i = 0; i <= 26; i += 1) {
       const a = (i / 26) * TAU;
       const px = ring.x + (Math.cos(a) * ax) * ring.r;
       const py = ring.y + Math.sin(a) * ring.r;
       const pz = ring.z + (Math.cos(a) * az) * ring.r;
-      const p = project(cam, px, py, pz, { x: 0, y: 0, d: 0 });
+      const p = project(cam, px, py, pz, pts[i]);
       if (!p) return;
-      pts.push(p);
     }
     const centre = project(cam, ring.x, ring.y, ring.z, tmp);
     if (!centre) return;

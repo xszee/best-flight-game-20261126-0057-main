@@ -61,7 +61,10 @@ function bump(x, z, island) {
   return island.h * Math.exp(-d2 * 1.6);
 }
 
-/** Smoothstep falloff for the runway flattening. */
+/** Smoothstep falloff for the airfield flattening. The flat ground is the
+ * runway plus a wide apron, so the terrain mesh (whose cells are wider than
+ * the strip) stays smooth around it and the camera on the ground sees a
+ * level field, not lumps. */
 function runwayBlend(x, z, runway) {
   const cos = Math.cos(runway.heading);
   const sin = Math.sin(runway.heading);
@@ -69,11 +72,11 @@ function runwayBlend(x, z, runway) {
   const dz = z - runway.z;
   const along = dx * sin + dz * cos;
   const across = dx * cos - dz * sin;
-  const halfL = runway.length / 2;
-  const halfW = runway.width / 2;
-  const edge = 90;
-  const a = Math.max(0, 1 - Math.max(0, Math.abs(along) - halfL) / edge);
-  const b = Math.max(0, 1 - Math.max(0, Math.abs(across) - halfW) / edge);
+  const flatL = runway.length / 2 + 70;
+  const flatW = runway.width / 2 + 70;
+  const edge = 180;
+  const a = Math.max(0, 1 - Math.max(0, Math.abs(along) - flatL) / edge);
+  const b = Math.max(0, 1 - Math.max(0, Math.abs(across) - flatW) / edge);
   return a * b;
 }
 

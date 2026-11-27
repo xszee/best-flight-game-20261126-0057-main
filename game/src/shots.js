@@ -5,7 +5,7 @@
 // and the same seed always gives the same frame.
 
 import { STEP } from './config.js';
-import { RINGS as RING_DEFS, START } from './terrain.js';
+import { RINGS as RING_DEFS } from './terrain.js';
 import { EVENT_OVER } from './world.js';
 import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './hud.js';
 
@@ -90,14 +90,10 @@ export function stageShot(name, world) {
     state.missionDone = true;
     state.landed = true;
     state.landedRunways = ['Coral Bay'];
-    const p = state.plane;
-    p.x = START.x;
-    p.y = 15;
-    p.z = START.z + 60;
-    p.heading = START.heading;
-    p.speed = 18;
-    p.throttle = 0.1;
-    state.onGround = true;
+    // High over the island on the approach to Coral Bay: the strip ahead,
+    // the islands below. The plane stays well clear of the high ground.
+    placeInAir(world, 350, 200, -950, 0, 55, 0.4);
+    flyFor(world, 0.6, { x: 350, y: 120, z: -400 });
     return { screen: SCREEN_OVER, best: state.score };
   }
   // Title: a scenic sunset leg over the sea toward the main island.
