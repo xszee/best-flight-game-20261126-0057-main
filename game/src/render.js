@@ -90,6 +90,25 @@ function project(cam, x, y, z, out) {
   return out;
 }
 
+/**
+ * Project a world point, clamping the depth to the near plane instead of
+ * dropping it: a strip that runs under the camera (a runway) then stretches
+ * to the screen's edge instead of vanishing when its near end passes behind.
+ */
+function projectClamped(cam, x, y, z, out) {
+  const vx = x - cam.x;
+  const vy = y - cam.y;
+  const vz = z - cam.z;
+  const cz = Math.max(WORLD.near, vx * cam.fx + vy * cam.fy + vz * cam.fz);
+  const cx = vx * cam.rx + vy * cam.ry + vz * cam.rz;
+  const cy = vx * cam.ux + vy * cam.uy + vz * cam.uz;
+  const s = cam.focal / cz;
+  out.x = cx * s + cam.halfW;
+  out.y = cam.halfH - cy * s;
+  out.d = cz;
+  return out;
+}
+
 /** The terrain mesh, rebuilt only when the plane crosses a grid cell. */
 function createMesh() {
   const cells = WORLD.meshCells;
@@ -359,8 +378,7 @@ export function createRenderer(canvas) {
       { x: runway.x + sin * halfL + cos * halfW, z: runway.z + cos * halfL - sin * halfW },
       { x: runway.x - sin * halfL + cos * halfW, z: runway.z - cos * halfL - sin * halfW },
     ];
-    const pts = corners.map((c) => project(cam, c.x, runway.height + 0.4, c.z, { x: 0, y: 0, d: 0 }));
-    if (pts.some((p) => p === null)) return;
+    const pts = corners.map((c) => projectClamped(cam, c.x, runway.height + 0.4, c.z, { x: 0, y: 0, d: 0 }));
     context.fillStyle = PALETTE.runway;
     context.beginPath();
     context.moveTo(pts[0].x, pts[0].y);

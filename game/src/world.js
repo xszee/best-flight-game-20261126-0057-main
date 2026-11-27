@@ -192,9 +192,10 @@ export function createWorld() {
 
     if (state.onGround) {
       // Rolling on the runway: throttle builds speed, a pull lifts off.
+      // The ground drag is light, so full throttle reaches flying speed.
       p.throttle = Math.max(0, Math.min(1, p.throttle + input.throttle * dt * 0.55));
       p.fuel = Math.max(0, p.fuel - (FUEL.base + FUEL.perThrottle * p.throttle) * dt);
-      const accel = 16 * p.throttle - 0.02 * p.speed * p.speed;
+      const accel = 16 * p.throttle - 0.008 * p.speed * p.speed;
       p.speed = Math.max(0, p.speed + accel * dt);
       if (input.brake) p.speed = Math.max(0, p.speed - 26 * dt);
       const under = runwayUnder(p.x, p.z);
@@ -203,7 +204,7 @@ export function createWorld() {
       p.heading += 0.35 * input.roll * dt * Math.min(1, p.speed / 20);
       p.x += Math.sin(p.heading) * p.speed * dt;
       p.z += Math.cos(p.heading) * p.speed * dt;
-      if (p.speed > 32 && input.pitch > 0.2) {
+      if (p.speed > 30 && input.pitch > 0.2) {
         state.onGround = false;
         state.landed = false;
         p.pitch = 0.12;
